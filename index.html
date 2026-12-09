@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDIT: page title and description (shown in search results and link previews) -->
+<title>Sendesid | 3D anime character artist</title>
+<meta name="description" content="Custom 3D anime characters built from scratch: VTuber models (VRM 1.0, Warudo, VSeeFace) and game-ready characters. Commissions open.">
+<meta property="og:title" content="Sendesid | 3D anime character artist">
+<meta property="og:description" content="VTuber models and game-ready anime characters, built from scratch. Commissions open.">
+<meta property="og:type" content="website">
+<!-- EDIT: after publishing, put the full address of your site here so Discord and X show a preview image -->
+<meta property="og:image" content="images/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#363636">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23363636'/%3E%3Cpath d='M16 6 26 24H6z' fill='none' stroke='%23ff9a2e' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='6' r='3' fill='%23ff9a2e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Design tokens.
+   --viewport is the background of the whole page. It is set to the
+   background colour of the hero render (#363636), so the character
+   stands directly on the page with no visible image box.
+   If you render on a different background, change --viewport to match.
+   ------------------------------------------------------------------ */
+:root {
+  --viewport: #363636;
+  --panel: #2b2b2b;
+  --raised: #414141;
+  --line: #5a5a5a;
+  --ink: #f2f2f2;
+  --muted: #bdbdbd;
+  --select: #ff9a2e;      /* interactive things: links, buttons, focus */
+  --select-ink: #1f1f1f;
+  --display: "Dela Gothic One", "Arial Black", sans-serif;
+  --body: "Zen Kaku Gothic New", "Segoe UI", system-ui, sans-serif;
+  --wrap: 1120px;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--viewport);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--select); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--select); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+.lede { color: var(--muted); max-width: 62ch; margin-top: 0.9rem; }
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  border: 2px solid var(--select);
+  border-radius: 999px;
+  background: var(--select);
+  color: var(--select-ink);
+  font: 700 1rem/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #ffb357; border-color: #ffb357; }
+.button.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+.button.quiet:hover { border-color: var(--ink); background: transparent; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--viewport) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+}
+.site-header.scrolled { border-bottom-color: var(--line); }
+.site-header .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; }
+.brand { font-family: var(--display); font-size: 1.15rem; color: var(--ink); text-decoration: none; margin-right: auto; }
+.site-nav { display: flex; gap: 1.4rem; }
+.site-nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.site-nav a:hover { color: var(--select); }
+.status {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.8rem; border-radius: 999px;
+  background: var(--panel); font-size: 0.9rem; font-weight: 500; white-space: nowrap;
+}
+.status::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #6fd08c; }
+.status.closed::before { background: #e0626b; }
+@media (max-width: 760px) { .site-nav { display: none; } }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; padding-top: clamp(2rem, 6vw, 4.5rem); overflow: hidden; }
+/* wireframe mesh behind the character, drawn by the script at the end of the page */
+.mesh {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.hero-text, .hero-figure { position: relative; }
+.hero-text { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem 3rem; align-items: center; }
+.hero h1 { grid-column: 1 / -1; font-size: clamp(2rem, 5.3vw, 4rem); text-wrap: balance; }
+.hero-sub { color: var(--muted); max-width: 54ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hero-figure { margin-top: clamp(0.5rem, 2vw, 1.5rem); }
+.hero-figure img {
+  width: 100%; max-width: 1700px; margin-inline: auto;
+  /* soft edges so the render dissolves into the page */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 78%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+.hero-figure figcaption {
+  position: absolute; left: max(1.25rem, calc((100% - var(--wrap)) / 2)); bottom: 1.25rem;
+  font-size: 0.9rem; color: var(--muted); max-width: 30ch; line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .hero-text { grid-template-columns: 1fr; }
+  .hero-figure img { width: 170%; max-width: none; margin-left: -35%; }
+  .hero-figure figcaption { position: static; width: min(100% - 2.5rem, var(--wrap)); margin: 0.5rem auto 0; max-width: none; }
+}
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.section.panel { background: var(--panel); }
+.section-head { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+
+/* ---------- Work ---------- */
+.project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; margin-bottom: 1.25rem; }
+.tag { padding: 0.15rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; color: var(--muted); }
+.gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; }
+.gallery > * { min-width: 0; }
+.shot {
+  position: relative; display: block; width: 100%; padding: 0; border: 0;
+  background: var(--viewport); border-radius: 10px; overflow: hidden; cursor: zoom-in;
+  font: inherit; color: inherit; text-align: left;
+}
+.shot img, .shot video { width: 100%; height: 100%; object-fit: cover; }
+.shot.wide  { grid-column: span 6; aspect-ratio: 16 / 9; cursor: default; }
+.shot.half  { grid-column: span 3; aspect-ratio: 4 / 3; }
+.shot.third { grid-column: span 2; aspect-ratio: 2 / 3; }
+.gallery.square .shot.third { aspect-ratio: 1 / 1; }
+.project + .project { margin-top: clamp(3rem, 7vw, 5rem); padding-top: clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--line); }
+.shot .label {
+  position: absolute; left: 0.6rem; bottom: 0.6rem;
+  padding: 0.2rem 0.6rem; border-radius: 6px;
+  background: rgba(31, 31, 31, 0.78); font-size: 0.85rem;
+}
+/* empty slot: shown until the file exists in /images */
+.shot.empty { cursor: default; border: 1.5px dashed var(--line); background: transparent; display: grid; place-content: center; text-align: center; padding: 1rem; }
+.shot.wide.empty { aspect-ratio: 16 / 5; }
+.shot.empty strong { display: block; font-weight: 700; }
+.shot.empty span { color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 760px) {
+  .shot.half { grid-column: span 6; }
+  .gallery { gap: 0.5rem; }
+  .shot .label { font-size: 0.75rem; left: 0.35rem; bottom: 0.35rem; padding: 0.1rem 0.4rem; }
+}
+.specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 2rem; margin-top: 1.75rem; }
+@media (max-width: 760px) { .specs { grid-template-columns: repeat(2, 1fr); } }
+.specs dt { color: var(--muted); font-size: 0.9rem; }
+.specs dd { font-weight: 700; }
+
+/* ---------- Services ---------- */
+.services { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); }
+.services p { color: var(--muted); margin-top: 0.5rem; }
+.checks { margin-top: 1rem; display: grid; gap: 0.45rem; }
+.checks li { padding-left: 1.6rem; position: relative; }
+.checks li::before {
+  content: ""; position: absolute; left: 0.1rem; top: 0.5em;
+  width: 0.75rem; height: 0.4rem;
+  border-left: 2px solid var(--select); border-bottom: 2px solid var(--select);
+  transform: rotate(-45deg);
+}
+@media (max-width: 760px) { .services { grid-template-columns: 1fr; } }
+
+/* ---------- Pricing ruler ---------- */
+.ruler { display: grid; grid-template-columns: 3fr 4fr 3fr; }
+.stop {
+  position: relative; padding: 2.1rem 1.5rem 0 0;
+  /* ruler: a base line with small ticks every 20px */
+  background:
+    linear-gradient(var(--line), var(--line)) left top / 100% 2px no-repeat,
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 20px) left top / 100% 9px no-repeat;
+}
+.stop::before {             /* the marker for this price */
+  content: ""; position: absolute; left: 0; top: -5px;
+  width: 4px; height: 26px; border-radius: 2px; background: var(--select);
+}
+.stop.open-end::before { background: var(--line); }
+.price { font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; }
+.stop h3 { margin-top: 0.4rem; }
+.stop p { color: var(--muted); margin-top: 0.35rem; max-width: 34ch; }
+@media (max-width: 760px) {
+  .ruler { grid-template-columns: 1fr; }
+  .stop { padding: 0 0 1.75rem 1.5rem; background: linear-gradient(var(--line), var(--line)) left top / 2px 100% no-repeat; }
+  .stop::before { left: -4px; top: 0.4rem; width: 10px; height: 4px; }
+}
+.price-notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.price-notes p, .price-notes li { color: var(--muted); }
+.price-notes h3 { margin-bottom: 0.6rem; }
+.addons li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-bottom: 1px solid var(--line); }
+.addons li span:last-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+.offer { margin-top: 2.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--select); background: var(--raised); border-radius: 0 10px 10px 0; max-width: 62ch; }
+@media (max-width: 760px) { .price-notes { grid-template-columns: 1fr; } }
+
+/* ---------- Process ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem clamp(1.5rem, 4vw, 3rem); counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); font-family: var(--display); font-size: 2rem; line-height: 1; color: var(--select); }
+.steps h3 { margin-top: 0.5rem; }
+.steps p { color: var(--muted); margin-top: 0.3rem; }
+.steps .pay { display: inline-block; margin-top: 0.6rem; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--raised); color: var(--ink); font-size: 0.9rem; font-weight: 500; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+
+/* ---------- Terms ---------- */
+.terms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(2rem, 6vw, 5rem); }
+.terms div { padding-block: 1.1rem; border-top: 1px solid var(--line); }
+.terms dt { font-weight: 700; }
+.terms dd { color: var(--muted); margin-top: 0.2rem; }
+@media (max-width: 760px) { .terms { grid-template-columns: 1fr; } }
+
+/* ---------- Contact ---------- */
+.contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: start; }
+.handle { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+.handle code { font: 700 1.25rem/1.2 var(--body); padding: 0.7rem 1rem; border-radius: 10px; background: var(--panel); }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+.brief { padding: 1.5rem; border-radius: 14px; background: var(--panel); }
+.brief h3 { margin-bottom: 0.25rem; }
+.brief > p { color: var(--muted); }
+@media (max-width: 760px) { .contact { grid-template-columns: 1fr; } }
+
+.site-footer { padding-block: 2rem; color: var(--muted); font-size: 0.9rem; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+
+/* ---------- Lightbox ---------- */
+dialog.lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+dialog.lightbox::backdrop { background: rgba(20, 20, 20, 0.9); }
+dialog.lightbox img { max-width: 96vw; max-height: 88vh; border-radius: 8px; }
+dialog.lightbox form { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+
+/* one load moment: the render rises into the viewport */
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.hero-figure img { animation: arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap">
+    <!-- EDIT: your name or artist nickname -->
+    <a class="brand" href="#top">Sendesid</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <!-- EDIT: commission status. When closed, use: <span class="status closed">Commissions closed</span> -->
+    <span class="status">Open, 2 slots</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <canvas class="mesh" aria-hidden="true"></canvas>
+    <div class="wrap hero-text">
+      <h1>Anime characters in 3D, built from scratch</h1>
+      <p class="hero-sub">I model, texture and rig VTuber avatars and game-ready characters. You send a reference sheet, you get a model that is ready to stream.</p>
+      <div class="hero-actions">
+        <a class="button" href="#contact">Request a commission</a>
+        <a class="button quiet" href="#pricing">See prices</a>
+      </div>
+    </div>
+    <figure class="hero-figure">
+      <!-- EDIT: main render. A PNG or WebP with a TRANSPARENT background, about 2000px wide,
+           so the wireframe mesh shows behind the character.
+           In Blender: Render Properties > Film > Transparent, then save as PNG (RGBA). -->
+      <img src="images/hero.webp" width="2000" height="1097" alt="3D model of an anime girl with long black twin tails, a red frilled headdress and one clock-face eye, shown in T-pose">
+      <figcaption>Kurumi Tokisaki from Date A Live. Fan art, shown as an example of my work.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section panel" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Work</h2>
+        <p class="lede">I build every model myself from the first polygon: mesh, UVs, textures, rig and expressions.</p>
+      </div>
+
+      <!-- ===== One project. Copy a whole <article> to add another model. =====
+           Files live in /images. If a file is missing, the page shows a dashed
+           box with its name instead. -->
+      <article class="project">
+        <div class="project-head">
+          <h3>Kurumi Tokisaki</h3>
+          <span class="tag">Fan art, Date A Live</span>
+          <span class="tag">VTuber model, VRM 1.0</span>
+        </div>
+        <div class="gallery">
+          <div class="shot wide" data-slot="Tracking and physics video">
+            <video src="images/kurumi-tracking.mp4" poster="images/kurumi-tracking.jpg" muted loop playsinline controls preload="none" aria-label="Face tracking and hair physics in Warudo"></video>
+          </div>
+          <button class="shot third" type="button" data-slot="Front view">
+            <img src="images/kurumi-front.jpg" alt="Full body render, front: red and black gothic dress with a large bow and a layered skirt" loading="lazy">
+            <span class="label">Front</span>
+          </button>
+          <button class="shot third" type="button" data-slot="Back view">
+            <img src="images/kurumi-back.jpg" alt="Full body render, back: laced corset back and long twin tails" loading="lazy">
+            <span class="label">Back</span>
+          </button>
+          <button class="shot third" type="button" data-slot="Face close-up">
+            <img src="images/kurumi-face.jpg" alt="Close-up of the face: red right eye, golden clock-face left eye, frilled headdress" loading="lazy">
+            <span class="label">Face</span>
+          </button>
+        </div>
+        <dl class="specs">
+          <div><dt>Format</dt><dd>VRM 1.0</dd></div>
+          <div><dt>Tested in</dt><dd>Warudo</dd></div>
+          <div><dt>Shading</dt><dd>MToon, painted textures</dd></div>
+          <div><dt>Physics</dt><dd>Hair, skirt, ribbons</dd></div>
+        </dl>
+      </article>
+
+      <article class="project">
+        <div class="project-head">
+          <h3>Nezuko Kamado</h3>
+          <span class="tag">Fan art, Demon Slayer</span>
+          <!-- EDIT: add a tag with the format of this model, for example: <span class="tag">VTuber model, VRM 1.0</span> -->
+        </div>
+        <div class="gallery square">
+          <div class="shot wide" data-slot="Expressions video">
+            <video src="images/nezuko-expressions.mp4" poster="images/nezuko-expressions.jpg" muted loop playsinline controls preload="none" aria-label="Facial expressions and demon form, shown in the Blender viewport"></video>
+          </div>
+          <button class="shot third" type="button" data-slot="Front view">
+            <img src="images/nezuko-front.jpg" alt="Full body render, front: pink patterned kimono, dark haori, bamboo muzzle" loading="lazy">
+            <span class="label">Front</span>
+          </button>
+          <button class="shot third" type="button" data-slot="Back view">
+            <img src="images/nezuko-back.jpg" alt="Full body render, back: long dark hair fading to orange at the tips" loading="lazy">
+            <span class="label">Back</span>
+          </button>
+          <button class="shot third" type="button" data-slot="Face close-up">
+            <img src="images/nezuko-face.jpg" alt="Close-up of the face: pink eyes, bamboo muzzle, pink hair ribbon" loading="lazy">
+            <span class="label">Face</span>
+          </button>
+        </div>
+        <!-- EDIT: check these and add format / target app if the model is exported -->
+        <dl class="specs">
+          <div><dt>Lip sync</dt><dd>A, I, U, E, O</dd></div>
+          <div><dt>Expressions</dt><dd>Joy, angry, sorrow, fun</dd></div>
+          <div><dt>Eyes and brows</dt><dd>Blink, brows, pupil size</dd></div>
+          <div><dt>Extras</dt><dd>Demon form, removable muzzle</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What I make</h2>
+      </div>
+      <div class="services">
+        <div>
+          <h3>VTuber models</h3>
+          <p>A complete avatar in VRM 1.0, set up and tested in Warudo or VSeeFace.</p>
+          <ul class="checks">
+            <li>Custom mesh, no premade bases</li>
+            <li>Painted textures and toon shading</li>
+            <li>Full humanoid rig</li>
+            <li>Physics for hair, skirt and accessories</li>
+            <li>Expressions, lip sync, blink and eye movement</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Game-ready characters</h3>
+          <p>An anime-style character for Unity or Unreal, built to your polygon budget.</p>
+          <ul class="checks">
+            <li>Clean, animation-friendly topology</li>
+            <li>Optimised UVs and texture sets</li>
+            <li>Rig with clean weights</li>
+            <li>Facial blendshapes on request</li>
+            <li>FBX export with engine-ready settings</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section panel" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Pricing</h2>
+        <p class="lede">Two reference points, so you can place your own character between them. The final quote depends on the design.</p>
+      </div>
+
+      <!-- EDIT: your prices -->
+      <div class="ruler">
+        <div class="stop">
+          <div class="price">from $400</div>
+          <h3>Simple model</h3>
+          <p>Short hair, a simple outfit, few accessories, a basic set of expressions.</p>
+        </div>
+        <div class="stop">
+          <div class="price">about $1,000</div>
+          <h3>Complex model</h3>
+          <p>Like the one on this page: long hair with physics, layered frills, ribbons, custom eyes, a multi-layer skirt.</p>
+        </div>
+        <div class="stop open-end">
+          <div class="price">by quote</div>
+          <h3>Beyond that</h3>
+          <p>Wings, tails, armour, several outfits or full ARKit tracking. Send the design and I will price it.</p>
+        </div>
+      </div>
+
+      <div class="price-notes">
+        <div>
+          <h3>What moves the price</h3>
+          <p>Hair length and the number of strands, layers of clothing, accessories, how many expressions you need, and whether parts must move with physics.</p>
+        </div>
+        <div>
+          <h3>Add-ons</h3>
+          <ul class="addons">
+            <li><span>ARKit face tracking, 52 blendshapes</span><span>ask</span></li>
+            <li><span>Extra outfit or hairstyle</span><span>ask</span></li>
+            <li><span>Toggles and props</span><span>ask</span></li>
+            <li><span>Commercial licence for merch</span><span>ask</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- EDIT: remove this block when the opening discount ends -->
+      <p class="offer"><strong>Opening discount.</strong> These are lower prices for my first 2 clients. They go up once those slots are taken.</p>
+    </div>
+  </section>
+
+  <section class="section" id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How a commission goes</h2>
+        <p class="lede">You approve each stage before I move on, so there are no surprises at the end.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Brief and quote</h3>
+          <p>You send the reference sheet and where the model will be used. I reply with a price and a timeline.</p>
+          <span class="pay">50% upfront</span>
+        </li>
+        <li>
+          <h3>Blockout</h3>
+          <p>Rough proportions and silhouette. The cheapest moment to change the shape of anything.</p>
+        </li>
+        <li>
+          <h3>Model</h3>
+          <p>Final mesh for the body, face, hair and outfit.</p>
+        </li>
+        <li>
+          <h3>Textures</h3>
+          <p>Painted textures and toon shading, matched to your reference colours.</p>
+        </li>
+        <li>
+          <h3>Rig and expressions</h3>
+          <p>Skeleton, weights, physics, expressions and lip sync. You get a tracking video to review.</p>
+        </li>
+        <li>
+          <h3>Delivery</h3>
+          <p>Final files, plus help with the first setup in your tracking app.</p>
+          <span class="pay">50% before final files</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section panel" id="terms">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Terms</h2>
+      </div>
+      <!-- EDIT: your terms -->
+      <dl class="terms">
+        <div><dt>Revisions</dt><dd>2 rounds of changes are included at every stage. Changes to an already approved stage are charged extra.</dd></div>
+        <div><dt>Payment</dt><dd>50% before I start, 50% before the final files. Until then you receive watermarked previews.</dd></div>
+        <div><dt>Timeline</dt><dd>2 to 5 weeks, depending on how complex the model is and how fast feedback comes back.</dd></div>
+        <div><dt>Your rights</dt><dd>Personal use and monetised streaming are included. Reselling or redistributing the model is not allowed.</dd></div>
+        <div><dt>My rights</dt><dd>I may show the model in my portfolio. Tell me if you need it kept private until your debut.</dd></div>
+        <div><dt>What I need from you</dt><dd>A finished character design. I model from references and do not design characters from a text description.</dd></div>
+        <div><dt>Refunds</dt><dd>Full refund before work starts. After that, the paid part covers the stages already done.</dd></div>
+        <div><dt>AI</dt><dd>My models are made by hand and may not be used to train AI models.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap contact">
+      <div>
+        <h2>Request a commission</h2>
+        <p class="lede">Message me on Discord or by email. I usually reply within a day.</p>
+        <div class="handle">
+          <!-- EDIT: your Discord username (appears twice: here and in data-copy) -->
+          <code id="discord-handle">sendesid</code>
+          <button class="button" type="button" id="copy-handle" data-copy="sendesid">Copy Discord username</button>
+        </div>
+        <!-- EDIT: your links. Delete the ones you do not use. -->
+        <div class="links">
+          <a href="https://x.com/Sendesid">X (Twitter)</a>
+          <a href="https://www.artstation.com/sendesid">ArtStation</a>
+          <a href="https://www.fiverr.com/sendesid">Fiverr</a>
+          <a href="mailto:sed2735six@gmail.com">sed2735six@gmail.com</a>
+        </div>
+      </div>
+      <div class="brief">
+        <h3>What to include in your message</h3>
+        <p>It lets me give you a price in the first reply.</p>
+        <ul class="checks">
+          <li>Reference sheet: front, back and side</li>
+          <li>Where you will use the model: Warudo, VSeeFace, a game engine</li>
+          <li>Tracking: webcam, iPhone or full body</li>
+          <li>Expressions and extras you want</li>
+          <li>Deadline, if you have one</li>
+          <li>Your budget range</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <!-- EDIT: your name -->
+    <span>© 2026 Sendesid. All models are made by hand.</span>
+    <span>Characters shown as fan art belong to their owners.</span>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Enlarged image">
+  <form method="dialog"><button class="button quiet">Close</button></form>
+  <img alt="">
+</dialog>
+
+<script>
+(function () {
+  // Header gets a border once the page is scrolled.
+  var header = document.querySelector('.site-header');
+  function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Gallery slots: if a file is missing, show a dashed box that names it.
+  function markEmpty(shot, file) {
+    if (shot.classList.contains('empty')) return;
+    shot.classList.add('empty');
+    if (shot.tagName === 'BUTTON') shot.disabled = true;
+    shot.innerHTML = '<div><strong></strong><span></span></div>';
+    shot.querySelector('strong').textContent = shot.dataset.slot || 'Image';
+    shot.querySelector('span').textContent = 'Add ' + file;
+  }
+  document.querySelectorAll('.shot').forEach(function (shot) {
+    var media = shot.querySelector('img, video');
+    if (!media) return;
+    var file = media.getAttribute('src');
+    media.addEventListener('error', function () { markEmpty(shot, file); });
+    if (media.tagName === 'IMG' && media.complete && media.naturalWidth === 0) markEmpty(shot, file);
+    if (media.tagName === 'VIDEO' && media.error) markEmpty(shot, file);
+  });
+
+  // Videos load and play only while they are on screen.
+  // A pause made by the visitor is respected until they press play again.
+  if ('IntersectionObserver' in window) {
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!still && !v._userPaused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        } else if (!v.paused) {
+          v._auto = true; v.pause();
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.shot video').forEach(function (v) {
+      v.addEventListener('pause', function () { if (v._auto) v._auto = false; else v._userPaused = true; });
+      v.addEventListener('play', function () { v._userPaused = false; });
+      watch.observe(v);
+    });
+  }
+
+  // Lightbox for gallery images.
+  var box = document.querySelector('dialog.lightbox');
+  var boxImg = box.querySelector('img');
+  document.querySelectorAll('button.shot').forEach(function (shot) {
+    shot.addEventListener('click', function () {
+      var img = shot.querySelector('img');
+      if (!img || !box.showModal) return;
+      boxImg.src = img.currentSrc || img.src;
+      boxImg.alt = img.alt;
+      box.showModal();
+    });
+  });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+
+  // Copy the Discord username.
+  var copy = document.getElementById('copy-handle');
+  copy.addEventListener('click', function () {
+    var text = copy.dataset.copy;
+    var done = function (label) {
+      var old = 'Copy Discord username';
+      copy.textContent = label;
+      setTimeout(function () { copy.textContent = old; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select the name and copy it'); });
+    } else {
+      done('Select the name and copy it');
+    }
+  });
+})();
+
+/* ------------------------------------------------------------------
+   Wireframe mesh behind the hero.
+   A height field drawn as quads in an orthographic, tilted view, like a
+   subdivided plane in Blender's wireframe mode. The quad under the pointer
+   is highlighted the way a selected face is in Edit Mode.
+   Tune it here: CELL (quad size), TILT, RELIEF (height of the bumps),
+   LINE (line colour).
+   ------------------------------------------------------------------ */
+(function () {
+  var canvas = document.querySelector('.mesh');
+  var hero = document.querySelector('.hero');
+  if (!canvas || !canvas.getContext || !hero) return;
+  var ctx = canvas.getContext('2d');
+  var TILT = 0.55, RELIEF = 70, LINE = 'rgba(255,255,255,0.09)', SELECT = '#ff9a2e';
+  var W = 0, H = 0, CELL = 44, cols = 0, rows = 0, pts = [], hover = null, queued = false;
+
+  function height(x, y) {
+    return RELIEF * (0.60 * Math.sin(x * 0.0052 + 1.3) * Math.cos(y * 0.0071 + 0.7)
+                   + 0.28 * Math.sin((x + y) * 0.0088 + 2.1)
+                   + 0.12 * Math.sin(x * 0.0170 - y * 0.0130));
+  }
+  function build() {
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CELL = W < 700 ? 32 : 44;
+    cols = Math.ceil(W / CELL) + 3;
+    rows = Math.ceil((H + 2 * RELIEF) / (CELL * TILT)) + 4;
+    pts = [];
+    for (var j = 0; j < rows; j++) {
+      var row = [];
+      for (var i = 0; i < cols; i++) {
+        var x = (i - 1) * CELL, y = (j - 3) * CELL;
+        row.push([x + 0.25 * height(y, x), y * TILT - height(x, y)]);
+      }
+      pts.push(row);
+    }
+    draw();
+  }
+  function draw() {
+    queued = false;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1; ctx.strokeStyle = LINE;
+    ctx.beginPath();
+    var i, j;
+    for (j = 0; j < rows; j++) { ctx.moveTo(pts[j][0][0], pts[j][0][1]); for (i = 1; i < cols; i++) ctx.lineTo(pts[j][i][0], pts[j][i][1]); }
+    for (i = 0; i < cols; i++) { ctx.moveTo(pts[0][i][0], pts[0][i][1]); for (j = 1; j < rows; j++) ctx.lineTo(pts[j][i][0], pts[j][i][1]); }
+    ctx.stroke();
+    if (hover) {
+      var q = quad(hover[0], hover[1]);
+      ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
+      for (i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,154,46,0.14)'; ctx.fill();
+      ctx.strokeStyle = SELECT; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = SELECT;
+      for (i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(q[i][0], q[i][1], 2.5, 0, 6.2832); ctx.fill(); }
+    }
+  }
+  function quad(i, j) { return [pts[j][i], pts[j][i + 1], pts[j + 1][i + 1], pts[j + 1][i]]; }
+  function inside(q, x, y) {
+    var c = false;
+    for (var a = 0, b = 3; a < 4; b = a++) {
+      if ((q[a][1] > y) !== (q[b][1] > y) && x < (q[b][0] - q[a][0]) * (y - q[a][1]) / (q[b][1] - q[a][1]) + q[a][0]) c = !c;
+    }
+    return c;
+  }
+  function pick(x, y) {
+    for (var j = 0; j < rows - 1; j++) for (var i = 0; i < cols - 1; i++) if (inside(quad(i, j), x, y)) return [i, j];
+    return null;
+  }
+  function request() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  hero.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var r = hero.getBoundingClientRect();
+    var h = pick(e.clientX - r.left, e.clientY - r.top);
+    if ((h && hover && h[0] === hover[0] && h[1] === hover[1]) || (!h && !hover)) return;
+    hover = h; request();
+  });
+  hero.addEventListener('pointerleave', function () { if (hover) { hover = null; request(); } });
+  if ('ResizeObserver' in window) new ResizeObserver(build).observe(hero); else window.addEventListener('resize', build);
+  build();
+})();
+</script>
+</body>
+</html>
